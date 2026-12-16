@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MacroAtlas — Local &amp; International Food Macro Tracker</title>
+  <meta name="description" content="Track macros of local and international foods by exact weight, with personalized daily calorie and protein targets." />
+  <meta name="theme-color" content="#0f766e" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MacroAtlas" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="24" height="24" rx="7" stroke="currentColor" stroke-width="2" />
+            <circle cx="14" cy="14" r="6.5" stroke="currentColor" stroke-width="2" stroke-dasharray="28 13" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="2.2" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">MacroAtlas</span>
+          <span class="brand-sub">Local &amp; International Nutrition</span>
+        </div>
+      </div>
+
+      <div class="date-nav" role="group" aria-label="Select tracking date">
+        <button type="button" id="prevDayBtn" class="icon-btn" aria-label="Previous day" title="Previous day">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 5L7.5 10L12.5 15" />
+          </svg>
+        </button>
+        <label class="date-picker-wrap">
+          <span class="sr-only">Tracking date</span>
+          <input type="date" id="activeDateInput" class="date-input" />
+          <span id="dateFriendlyLabel" class="date-friendly">Today</span>
+        </label>
+        <button type="button" id="nextDayBtn" class="icon-btn" aria-label="Next day" title="Next day">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 5L12.5 10L7.5 15" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="installAppBtn" class="btn btn-subtle btn-sm hidden" title="Install MacroAtlas for offline use">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3.5V12.5M10 12.5L6.5 9M10 12.5L13.5 9" />
+            <path d="M4 14.5V15.5C4 16.05 4.45 16.5 5 16.5H15C15.55 16.5 16 16.05 16 15.5V14.5" />
+          </svg>
+          <span>Install</span>
+        </button>
+        <button type="button" id="jumpProfileBtn" class="btn btn-subtle btn-sm">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="6.5" r="3" />
+            <path d="M4.5 16.5C5.2 13.7 7.3 12.2 10 12.2C12.7 12.2 14.8 13.7 15.5 16.5" />
+          </svg>
+          <span id="topbarTargetPill">2,450 kcal · 125g P</span>
+        </button>
+        <button type="button" id="openCustomFoodBtn" class="btn btn-primary btn-sm">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M10 4.5V15.5M4.5 10H15.5" />
+          </svg>
+          <span>Custom Food</span>
+        </button>
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Toggle dark mode" title="Toggle light or dark theme">
+          <svg id="themeIconMoon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a6.8 6.8 0 1 0 8.8 8.8Z" />
+          </svg>
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.5" />
+            <path d="M10 2.5V4.2M10 15.8V17.5M2.5 10H4.2M15.8 10H17.5M4.7 4.7L5.9 5.9M14.1 14.1L15.3 15.3M15.3 4.7L14.1 5.9M5.9 14.1L4.7 15.3" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Daily Progress Overview Strip -->
+    <section class="summary-grid" aria-label="Daily nutrition progress">
+      <!-- Calorie Ring Hero Card -->
+      <article class="card calorie-card">
+        <div class="calorie-ring-wrap">
+          <svg class="calorie-ring" viewBox="0 0 148 148" aria-hidden="true">
+            <circle class="ring-track" cx="74" cy="74" r="62" />
+            <circle id="calorieRingFill" class="ring-fill" cx="74" cy="74" r="62" />
+          </svg>
+          <div class="calorie-ring-center">
+            <span id="calConsumedValue" class="mono-num ring-primary">0</span>
+            <span class="ring-unit">kcal eaten</span>
+            <span id="calRemainingText" class="ring-sub">2,450 left</span>
+          </div>
+        </div>
+
+        <div class="calorie-meta">
+          <div class="card-eyebrow-row">
+            <span class="eyebrow">Daily Energy Goal</span>
+            <span id="activeGoalBadge" class="pill pill-accent">Maintain</span>
+          </div>
+          <div class="calorie-target-line">
+            <span id="calTargetValue" class="mono-num target-big">2,450</span>
+            <span class="target-unit">kcal / day</span>
+          </div>
+          <p id="profileSummaryLine" class="muted-note">
+            Male · 26y · 172 cm · 70 kg · Moderate
+          </p>
+          <div class="mini-stats-row">
+            <div class="mini-stat">
+              <span class="mini-label">BMR</span>
+              <span id="dashBmrValue" class="mono-num mini-val">1,650</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">TDEE</span>
+              <span id="dashTdeeValue" class="mono-num mini-val">2,558</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">BMI</span>
+              <span id="dashBmiValue" class="mono-num mini-val">23.7</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">Water</span>
+              <span id="dashWaterValue" class="mono-num mini-val">2.7 L</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Macros Progress Card -->
+      <article class="card macros-card">
+        <div class="card-header-compact">
+          <div>
+            <span class="eyebrow">Daily Macro Targets</span>
+            <h2 class="card-title-sm">Protein, Carbs &amp; Fats</h2>
+          </div>
+          <span id="proteinRateBadge" class="pill pill-protein">1.7 g/kg protein</span>
+        </div>
+
+        <div class="macro-bars-stack">
+          <!-- Protein -->
+          <div class="macro-progress-item">
+            <div class="macro-progress-head">
+              <span class="macro-label-dot"><i class="dot dot-protein" aria-hidden="true"></i>Protein</span>
+              <span class="mono-num macro-readout">
+                <strong id="protConsumed">0</strong>
+                <span class="slash">/</span>
+                <span id="protTarget">125</span>g
+                <span id="protPct" class="pct-chip">0%</span>
+              </span>
+            </div>
+            <div class="progress-track">
+              <div id="protBar" class="progress-fill fill-protein" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Carbs -->
+          <div class="macro-progress-item">
+            <div class="macro-progress-head">
+              <span class="macro-label-dot"><i class="dot dot-carbs" aria-hidden="true"></i>Carbohydrates</span>
+              <span class="mono-num macro-readout">
+                <strong id="carbsConsumed">0</strong>
+                <span class="slash">/</span>
+                <span id="carbsTarget">290</span>g
+                <span id="carbsPct" class="pct-chip">0%</span>
+              </span>
+            </div>
+            <div class="progress-track">
+              <div id="carbsBar" class="progress-fill fill-carbs" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Fat -->
+          <div class="macro-progress-item">
+            <div class="macro-progress-head">
+              <span class="macro-label-dot"><i class="dot dot-fat" aria-hidden="true"></i>Total Fat</span>
+              <span class="mono-num macro-readout">
+                <strong id="fatConsumed">0</strong>
+                <span class="slash">/</span>
+                <span id="fatTarget">76</span>g
+                <span id="fatPct" class="pct-chip">0%</span>
+              </span>
+            </div>
+            <div class="progress-track">
+              <div id="fatBar" class="progress-fill fill-fat" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Important Secondary Nutrients -->
+        <div class="micro-strip" aria-label="Secondary nutrients">
+          <div class="micro-cell">
+            <span class="micro-name">Fiber</span>
+            <span class="mono-num micro-val"><span id="fiberConsumed">0</span> / <span id="fiberTarget">34</span>g</span>
+          </div>
+          <div class="micro-cell">
+            <span class="micro-name">Net Carbs</span>
+            <span class="mono-num micro-val"><span id="netCarbsConsumed">0</span>g</span>
+          </div>
+          <div class="micro-cell">
+            <span class="micro-name">Sugar</span>
+            <span class="mono-num micro-val"><span id="sugarConsumed">0</span> / <span id="sugarLimit">61</span>g</span>
+          </div>
+          <div class="micro-cell">
+            <span class="micro-name">Sat. Fat</span>
+            <span class="mono-num micro-val"><span id="satFatConsumed">0</span>g</span>
+          </div>
+          <div class="micro-cell">
+            <span class="micro-name">Sodium</span>
+            <span class="mono-num micro-val"><span id="sodiumConsumed">0</span> / 2,300mg</span>
+          </div>
+          <div class="micro-cell">
+            <span class="micro-name">Cholesterol</span>
+            <span class="mono-num micro-val"><span id="cholConsumed">0</span>mg</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Main 2-Column Interactive Workspace -->
+    <section class="workspace-grid">
+      <!-- LEFT COLUMN: Food Database Explorer & Weight-Based Macro Calculator -->
+      <div class="workspace-main">
+        <!-- Weight-Based Live Macro Calculator Panel -->
+        <article class="card inspector-card" aria-label="Weight-based food macro calculator">
+          <div class="inspector-top">
+            <div class="inspector-title-group">
+              <div class="inspector-badges">
+                <span id="selectedFoodScopeBadge" class="scope-badge scope-local">LOCAL</span>
+                <span id="selectedFoodCuisineBadge" class="cuisine-badge">Filipino</span>
+                <span id="selectedFoodCategory" class="category-text">Main Dish</span>
+              </div>
+              <h1 id="selectedFoodName" class="inspector-food-title">Chicken Adobo</h1>
+              <p id="selectedFoodLocalName" class="inspector-food-sub">Adobong Manok · Per 100g base: 192 kcal, 21.5g P</p>
+            </div>
+            <div class="inspector-kcal-hero">
+              <span id="calcCalories" class="mono-num kcal-big">346</span>
+              <span class="kcal-unit">kcal</span>
+              <span id="calcCalPctDaily" class="kcal-daily-pct">14% of daily goal</span>
+            </div>
+          </div>
+
+          <!-- Weight Input + Unit Toggle + Slider + Portion Shortcuts -->
+          <div class="weight-control-box">
+            <div class="weight-input-row">
+              <label for="foodWeightInput" class="weight-label">
+                <span>Food Weight</span>
+                <span class="weight-hint">Enter exact weight to scale all macros live</span>
+              </label>
+
+              <div class="weight-input-group">
+                <button type="button" id="weightMinusBtn" class="stepper-btn" aria-label="Decrease weight by 10">−10</button>
+                <div class="number-unit-wrap">
+                  <input
+                    type="number"
+                    id="foodWeightInput"
+                    class="mono-num weight-input"
+                    min="0"
+                    max="5000"
+                    step="1"
+                    value="180"
+                    aria-label="Food weight amount"
+                  />
+                  <div class="unit-toggle" role="group" aria-label="Weight unit">
+                    <button type="button" id="unitGramsBtn" class="unit-btn active" data-unit="g">g</button>
+                    <button type="button" id="unitOzBtn" class="unit-btn" data-unit="oz">oz</button>
+                  </div>
+                </div>
+                <button type="button" id="weightPlusBtn" class="stepper-btn" aria-label="Increase weight by 10">+10</button>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <input
+                type="range"
+                id="foodWeightSlider"
+                class="weight-slider"
+                min="10"
+                max="600"
+                step="5"
+                value="180"
+                aria-label="Adjust weight in grams"
+              />
+              <div class="quick-portions" id="quickPortionsRow" aria-label="Quick weight presets">
+                <!-- Populated dynamically with food-specific servings + standard gram chips -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Complete Important Macros Output Grid -->
+          <div class="calc-macros-grid">
+            <div class="calc-macro-tile tile-protein">
+              <div class="tile-head">
+                <span class="tile-label">Protein</span>
+                <span id="calcProteinEnergyPct" class="tile-sub-pct">45% kcal</span>
+              </div>
+              <div class="mono-num tile-value"><span id="calcProtein">38.7</span><span class="tile-unit">g</span></div>
+              <div id="calcProteinDailyPct" class="tile-foot">31% of daily target</div>
+            </div>
+
+            <div class="calc-macro-tile tile-carbs">
+              <div class="tile-head">
+                <span class="tile-label">Carbs</span>
+                <span id="calcCarbsEnergyPct" class="tile-sub-pct">9% kcal</span>
+              </div>
+              <div class="mono-num tile-value"><span id="calcCarbs">7.6</span><span class="tile-unit">g</span></div>
+              <div id="calcNetCarbsNote" class="tile-foot">Net 7.2g · Fiber 0.4g</div>
+            </div>
+
+            <div class="calc-macro-tile tile-fat">
+              <div class="tile-head">
+                <span class="tile-label">Total Fat</span>
+                <span id="calcFatEnergyPct" class="tile-sub-pct">46% kcal</span>
+              </div>
+              <div class="mono-num tile-value"><span id="calcFat">17.6</span><span class="tile-unit">g</span></div>
+              <div id="calcSatFatNote" class="tile-foot">Sat. Fat 4.9g</div>
+            </div>
+          </div>
+
+          <!-- Energy Ratio Bar -->
+          <div class="energy-split-wrap" aria-label="Caloric macro ratio">
+            <div class="energy-split-bar">
+              <div id="splitBarProtein" class="split-seg seg-protein" style="width: 45%"></div>
+              <div id="splitBarCarbs" class="split-seg seg-carbs" style="width: 9%"></div>
+              <div id="splitBarFat" class="split-seg seg-fat" style="width: 46%"></div>
+            </div>
+            <div class="calc-secondary-row">
+              <span><strong>Fiber:</strong> <span id="calcFiber" class="mono-num">0.4g</span></span>
+              <span><strong>Sugar:</strong> <span id="calcSugar" class="mono-num">3.2g</span></span>
+              <span><strong>Sodium:</strong> <span id="calcSodium" class="mono-num">1,224mg</span></span>
+              <span><strong>Cholesterol:</strong> <span id="calcCholesterol" class="mono-num">140mg</span></span>
+            </div>
+          </div>
+
+          <!-- Log to Meal Bar -->
+          <div class="log-action-bar">
+            <div class="meal-selector" role="group" aria-label="Select meal slot">
+              <button type="button" class="meal-chip active" data-meal="breakfast">Breakfast</button>
+              <button type="button" class="meal-chip" data-meal="lunch">Lunch</button>
+              <button type="button" class="meal-chip" data-meal="dinner">Dinner</button>
+              <button type="button" class="meal-chip" data-meal="snacks">Snacks</button>
+            </div>
+            <button type="button" id="addToLogBtn" class="btn btn-primary btn-log">
+              <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 4.5V15.5M4.5 10H15.5" />
+              </svg>
+              <span>Log <span id="logBtnWeight">180g</span> to <span id="logBtnMeal">Breakfast</span></span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Local & International Food Browser -->
+        <article class="card catalog-card" aria-label="Food database explorer">
+          <div class="catalog-header">
+            <div>
+              <span class="eyebrow">Food Database</span>
+              <h2 class="card-title">Local &amp; International Foods</h2>
+            </div>
+            <span id="catalogCountBadge" class="count-badge mono-num">88 foods</span>
+          </div>
+
+          <!-- Search & Scope Filters -->
+          <div class="catalog-controls">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.5" />
+                <path d="M13.5 13.5L17 17" />
+              </svg>
+              <input
+                type="search"
+                id="foodSearchInput"
+                class="search-input"
+                placeholder="Search adobo, sinigang, sushi, salmon, oats, chicken breast..."
+                autocomplete="off"
+              />
+              <button type="button" id="onlineSearchBtn" class="btn-inline-search" title="Search Open Food Facts global database online">
+                Global API
+              </button>
+            </div>
+
+            <div class="scope-tabs" role="tablist" aria-label="Filter by food scope">
+              <button type="button" class="scope-tab active" data-scope="all" role="tab" aria-selected="true">All</button>
+              <button type="button" class="scope-tab" data-scope="local" role="tab" aria-selected="false">Local (PH &amp; SEA)</button>
+              <button type="button" class="scope-tab" data-scope="international" role="tab" aria-selected="false">International</button>
+              <button type="button" class="scope-tab" data-scope="high-protein" role="tab" aria-selected="false">High Protein</button>
+              <button type="button" class="scope-tab" data-scope="custom" role="tab" aria-selected="false">My Custom</button>
+            </div>
+
+            <div class="cuisine-pills" id="cuisinePillsRow" aria-label="Filter by cuisine">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div id="onlineSearchStatus" class="online-status hidden" role="status" aria-live="polite"></div>
+
+          <!-- Food Results Grid -->
+          <div id="foodCatalogList" class="food-grid" role="listbox" aria-label="Available foods">
+            <!-- Populated by JS -->
+          </div>
+        </article>
+      </div>
+
+      <!-- RIGHT COLUMN: Personalized Body Profile Calculator + Daily Meal Log -->
+      <aside class="workspace-side">
+        <!-- Personalized Calorie & Protein Calculator -->
+        <article class="card profile-card" id="profileSection" aria-label="Body profile and daily target calculator">
+          <div class="card-header-compact">
+            <div>
+              <span class="eyebrow">Personalized Intake</span>
+              <h2 class="card-title">Calorie &amp; Protein Calculator</h2>
+            </div>
+            <div class="unit-toggle" role="group" aria-label="Profile measurement system">
+              <button type="button" id="profileMetricBtn" class="unit-btn active" data-system="metric">cm / kg</button>
+              <button type="button" id="profileImperialBtn" class="unit-btn" data-system="imperial">ft / lb</button>
+            </div>
+          </div>
+
+          <form id="profileForm" class="profile-form" novalidate>
+            <!-- Gender -->
+            <div class="form-group">
+              <span class="form-label">Biological Gender</span>
+              <div class="segmented-control" role="radiogroup" aria-label="Gender">
+                <button type="button" class="seg-btn active" data-gender="male" role="radio" aria-checked="true">Male</button>
+                <button type="button" class="seg-btn" data-gender="female" role="radio" aria-checked="false">Female</button>
+              </div>
+            </div>
+
+            <!-- Age, Height, Weight -->
+            <div class="form-grid-3">
+              <label class="form-group">
+                <span class="form-label">Age (yrs)</span>
+                <input type="number" id="profileAge" class="field-input mono-num" min="13" max="100" value="26" />
+              </label>
+
+              <label class="form-group" id="heightMetricGroup">
+                <span class="form-label">Height (cm)</span>
+                <input type="number" id="profileHeightCm" class="field-input mono-num" min="100" max="240" value="172" />
+              </label>
+
+              <div class="form-group hidden" id="heightImperialGroup">
+                <span class="form-label">Height (ft / in)</span>
+                <div class="dual-input">
+                  <input type="number" id="profileHeightFt" class="field-input mono-num" min="3" max="7" value="5" aria-label="Height in feet" />
+                  <input type="number" id="profileHeightIn" class="field-input mono-num" min="0" max="11" value="8" aria-label="Height in inches" />
+                </div>
+              </div>
+
+              <label class="form-group" id="weightMetricGroup">
+                <span class="form-label">Weight (kg)</span>
+                <input type="number" id="profileWeightKg" class="field-input mono-num" min="30" max="250" step="0.5" value="70" />
+              </label>
+
+              <label class="form-group hidden" id="weightImperialGroup">
+                <span class="form-label">Weight (lbs)</span>
+                <input type="number" id="profileWeightLbs" class="field-input mono-num" min="66" max="550" step="1" value="154" />
+              </label>
+            </div>
+
+            <!-- Activity Level -->
+            <div class="form-group">
+              <span class="form-label" id="activityLabel">Activity Level</span>
+              <div class="custom-select-wrap" id="activityDropdownWrap">
+                <button
+                  type="button"
+                  id="profileActivity"
+                  class="custom-select-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-labelledby="activityLabel profileActivityText"
+                >
+                  <span id="profileActivityText" class="custom-select-value">
+                    <span class="custom-select-main">Moderately Active</span>
+                    <span class="custom-select-meta">3–5 days/week · ×1.55</span>
+                  </span>
+                  <svg class="custom-select-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5.5 7.75L10 12.25L14.5 7.75" />
+                  </svg>
+                </button>
+                <div
+                  id="profileActivityMenu"
+                  class="custom-select-menu hidden"
+                  role="listbox"
+                  aria-labelledby="activityLabel"
+                >
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Goal -->
+            <div class="form-group">
+              <span class="form-label">Nutrition Goal</span>
+              <div class="goal-grid" id="goalSelectorGrid" role="radiogroup" aria-label="Fitness goal">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </form>
+
+          <!-- Computed Personalized Targets Readout -->
+          <div class="targets-result-box">
+            <div class="result-hero-pair">
+              <div class="result-pill-card result-cal">
+                <span class="result-label">Daily Calories</span>
+                <span class="mono-num result-big"><span id="resCalories">2,450</span> <small>kcal</small></span>
+                <span id="resCalDelta" class="result-sub">Matches TDEE</span>
+              </div>
+              <div class="result-pill-card result-prot">
+                <span class="result-label">Daily Protein</span>
+                <span class="mono-num result-big"><span id="resProtein">125</span> <small>g</small></span>
+                <span id="resProteinRatio" class="result-sub">1.79 g / kg body wt</span>
+              </div>
+            </div>
+
+            <div class="result-macro-row">
+              <div class="res-mini">
+                <span>Carbs</span>
+                <strong id="resCarbs" class="mono-num">290g</strong>
+                <small id="resCarbsPct">47%</small>
+              </div>
+              <div class="res-mini">
+                <span>Fat</span>
+                <strong id="resFat" class="mono-num">76g</strong>
+                <small id="resFatPct">28%</small>
+              </div>
+              <div class="res-mini">
+                <span>Fiber</span>
+                <strong id="resFiber" class="mono-num">34g</strong>
+                <small>daily</small>
+              </div>
+              <div class="res-mini">
+                <span>BMI</span>
+                <strong id="resBmi" class="mono-num">23.7</strong>
+                <small id="resBmiCat">Healthy</small>
+              </div>
+            </div>
+
+            <p id="formulaNote" class="formula-note">
+              Calculated via Mifflin-St Jeor (BMR 1,650 × 1.55 = 2,558 kcal TDEE) with age-, gender-, and goal-calibrated protein intake.
+            </p>
+          </div>
+        </article>
+
+        <!-- Daily Meal Log -->
+        <article class="card log-card" aria-label="Daily meal log">
+          <div class="card-header-compact">
+            <div>
+              <span class="eyebrow">Food Journal</span>
+              <h2 class="card-title">Logged Meals</h2>
+            </div>
+            <div class="log-header-actions">
+              <button type="button" id="exportDataBtn" class="btn-link-subtle" title="Download backup JSON of your profile, custom foods &amp; history">Export</button>
+              <button type="button" id="importDataBtn" class="btn-link-subtle" title="Restore from a MacroAtlas JSON backup">Import</button>
+              <input type="file" id="importDataInput" accept="application/json,.json" class="sr-only" aria-label="Import backup JSON file" />
+              <button type="button" id="clearDayBtn" class="btn-link-danger" title="Clear all foods for this date">Clear day</button>
+            </div>
+          </div>
+
+          <div id="mealLogContainer" class="meal-log-sections">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- 7-Day Calorie Trend Mini Chart -->
+          <div class="weekly-chart-box">
+            <div class="weekly-chart-head">
+              <span class="eyebrow">7-Day Intake vs. Target</span>
+              <span id="weeklyAvgLabel" class="mono-num weekly-avg">Avg: 0 kcal</span>
+            </div>
+            <div id="weeklyBarChart" class="weekly-bars" aria-label="Last 7 days calorie intake chart">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </article>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Custom Food Modal -->
+  <div id="customFoodModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Add to Database</span>
+          <h2 id="customModalTitle" class="card-title">Create Custom Food (per 100g)</h2>
+        </div>
+        <button type="button" id="closeCustomModalBtn" class="icon-btn" aria-label="Close modal">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 5L15 15M15 5L5 15" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="customFoodForm" class="custom-food-form">
+        <div class="form-grid-2">
+          <label class="form-group">
+            <span class="form-label">Food Name *</span>
+            <input type="text" id="cfName" class="field-input" required placeholder="e.g., Homemade Chicken Sopas" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Local / Alternate Name</span>
+            <input type="text" id="cfLocalName" class="field-input" placeholder="e.g., Sopas" />
+          </label>
+        </div>
+
+        <div class="form-grid-3">
+          <label class="form-group">
+            <span class="form-label">Origin Scope</span>
+            <select id="cfScope" class="field-select">
+              <option value="local">Local (PH &amp; SEA)</option>
+              <option value="international">International</option>
+            </select>
+          </label>
+          <label class="form-group">
+            <span class="form-label">Cuisine</span>
+            <input type="text" id="cfCuisine" class="field-input" value="Filipino" placeholder="Filipino, Japanese..." />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Default Serving (g)</span>
+            <input type="number" id="cfDefaultGrams" class="field-input mono-num" min="1" value="150" />
+          </label>
+        </div>
+
+        <div class="modal-divider-label">Nutritional Values per 100g</div>
+
+        <div class="form-grid-4">
+          <label class="form-group">
+            <span class="form-label">Calories (kcal) *</span>
+            <input type="number" id="cfCalories" class="field-input mono-num" min="0" step="0.1" required placeholder="180" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Protein (g) *</span>
+            <input type="number" id="cfProtein" class="field-input mono-num" min="0" step="0.1" required placeholder="15" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Carbs (g) *</span>
+            <input type="number" id="cfCarbs" class="field-input mono-num" min="0" step="0.1" required placeholder="18" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Fat (g) *</span>
+            <input type="number" id="cfFat" class="field-input mono-num" min="0" step="0.1" required placeholder="5" />
+          </label>
+        </div>
+
+        <div class="form-grid-4">
+          <label class="form-group">
+            <span class="form-label">Fiber (g)</span>
+            <input type="number" id="cfFiber" class="field-input mono-num" min="0" step="0.1" value="0" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Sugar (g)</span>
+            <input type="number" id="cfSugar" class="field-input mono-num" min="0" step="0.1" value="0" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Sat. Fat (g)</span>
+            <input type="number" id="cfSatFat" class="field-input mono-num" min="0" step="0.1" value="0" />
+          </label>
+          <label class="form-group">
+            <span class="form-label">Sodium (mg)</span>
+            <input type="number" id="cfSodium" class="field-input mono-num" min="0" step="1" value="0" />
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelCustomModalBtn" class="btn btn-subtle">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Food</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
